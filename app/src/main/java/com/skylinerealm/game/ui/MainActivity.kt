@@ -1,8 +1,10 @@
 package com.skylinerealm.game.ui
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -66,6 +68,7 @@ class MainActivity : AppCompatActivity(), GameEngine.Listener {
         binding.btnCenter.setOnClickListener { binding.realmCanvas.recenterOnHero() }
         binding.btnCancelBuild.setOnClickListener { setBuildMode(null) }
 
+        setupDirectionArrows()
         refreshHud()
 
         if (!storage.hasSeenInstructions()) {
@@ -78,8 +81,37 @@ class MainActivity : AppCompatActivity(), GameEngine.Listener {
         }
     }
 
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupDirectionArrows() {
+        fun bindArrow(view: View, dx: Float, dy: Float) {
+            view.setOnTouchListener { v, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        v.isPressed = true
+                        binding.realmCanvas.recenterOnHero()
+                        engine.setManualMove(dx, dy)
+                        true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        v.isPressed = false
+                        if (engine.manualMoveScreenX == dx && engine.manualMoveScreenY == dy) {
+                            engine.setManualMove(0f, 0f)
+                        }
+                        true
+                    }
+                    else -> false
+                }
+            }
+        }
+        bindArrow(binding.btnMoveUp, 0f, -1f)
+        bindArrow(binding.btnMoveDown, 0f, 1f)
+        bindArrow(binding.btnMoveLeft, -1f, 0f)
+        bindArrow(binding.btnMoveRight, 1f, 0f)
+    }
+
     override fun onPause() {
         super.onPause()
+        engine.setManualMove(0f, 0f)
         storage.save(engine.state)
     }
 

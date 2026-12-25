@@ -216,4 +216,34 @@ class GameEngineTest {
         assertTrue(engine.unlockOrTravelToIsland(IslandTheme.COASTAL))
         assertTrue(kotlin.math.hypot(engine.petX - engine.state.heroX, engine.petY - engine.state.heroY) < 1.5f)
     }
+
+    @Test
+    fun manualArrowMovementFollowsIsometricDirections() {
+        val engine = newEngine()
+        engine.state.heroX = 4.5f
+        engine.state.heroY = 4.5f
+
+        // Right arrow on screen increases world X and decreases world Y
+        engine.setManualMove(1f, 0f)
+        repeat(10) { engine.step(0.05f) }
+        assertTrue(engine.state.heroX > 4.5f)
+        assertTrue(engine.state.heroY < 4.5f)
+        assertTrue(engine.state.heroFacingRight)
+
+        // Up arrow on screen decreases both world X and world Y
+        val prevX = engine.state.heroX
+        val prevY = engine.state.heroY
+        engine.setManualMove(0f, -1f)
+        repeat(10) { engine.step(0.05f) }
+        assertTrue(engine.state.heroX < prevX)
+        assertTrue(engine.state.heroY < prevY)
+
+        // Releasing arrows stops hero
+        engine.setManualMove(0f, 0f)
+        val stopX = engine.state.heroX
+        val stopY = engine.state.heroY
+        repeat(10) { engine.step(0.05f) }
+        assertEquals(stopX, engine.state.heroX, 0.001f)
+        assertEquals(stopY, engine.state.heroY, 0.001f)
+    }
 }

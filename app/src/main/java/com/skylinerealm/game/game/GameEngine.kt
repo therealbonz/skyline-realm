@@ -44,6 +44,8 @@ class GameEngine(
     var listener: Listener? = null
 
     var activeTarget: ActiveTarget = ActiveTarget.None
+    var manualMoveScreenX: Float = 0f
+    var manualMoveScreenY: Float = 0f
     var heroAttackCooldown: Float = 0f
     var heroGatherCooldown: Float = 0f
     var heroSwingTimer: Float = 0f
@@ -165,8 +167,31 @@ class GameEngine(
         }
     }
 
+    fun setManualMove(screenDx: Float, screenDy: Float) {
+        manualMoveScreenX = screenDx.coerceIn(-1f, 1f)
+        manualMoveScreenY = screenDy.coerceIn(-1f, 1f)
+        if (manualMoveScreenX != 0f || manualMoveScreenY != 0f) {
+            activeTarget = ActiveTarget.None
+        }
+    }
+
     private fun updateHeroAction(dt: Float, island: IslandState, stats: ComputedHeroStats) {
         heroMoving = false
+        if (manualMoveScreenX != 0f || manualMoveScreenY != 0f) {
+            // Convert screen-space arrow direction to isometric world-space direction
+            val dWx = manualMoveScreenX + manualMoveScreenY
+            val dWy = manualMoveScreenY - manualMoveScreenX
+            val len = hypot(dWx, dWy).coerceAtLeast(0.001f)
+            val step = stats.moveSpeed * dt
+            state.heroX = (state.heroX + (dWx / len) * step).coerceIn(0.45f, island.gridSize - 0.45f)
+            state.heroY = (state.heroY + (dWy / len) * step).coerceIn(0.45f, island.gridSize - 0.45f)
+            if (manualMoveScreenX != 0f) {
+                state.heroFacingRight = manualMoveScreenX > 0f
+            }
+            heroWalkPhase += dt * 11f
+            heroMoving = true
+            return
+        }
         when (val target = activeTarget) {
             is ActiveTarget.None -> Unit
             is ActiveTarget.MoveTo -> {
@@ -950,6 +975,8 @@ class GameEngine(
         petX = (state.heroX - 0.72f).coerceIn(0.45f, targetIsland.gridSize - 0.45f)
         petY = (state.heroY + 0.35f).coerceIn(0.45f, targetIsland.gridSize - 0.45f)
         activeTarget = ActiveTarget.None
+        manualMoveScreenX = 0f
+        manualMoveScreenY = 0f
         projectiles.clear()
         floatingTexts.clear()
         particles.clear()

@@ -226,42 +226,40 @@
         </LinearLayout>
     </HorizontalScrollView>
 
-    <!-- Floating Quick Potion Button -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnPotion"
-        android:layout_width="wrap_content"
-        android:layout_height="42dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="10dp"
-        android:elevation="6dp"
-        android:fontFamily="sans-serif-bold"
-        android:insetTop="0dp"
-        android:insetBottom="0dp"
-        android:minWidth="0dp"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:text="Potion (2)"
-        android:textColor="@color/text_on_dark"
-        android:textSize="12sp"
-        app:backgroundTint="@color/brand_hp"
-        app:cornerRadius="21dp"
-        app:layout_constraintBottom_toTopOf="@id/buildModeBanner"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <!-- Floating Hero / Forge & Recenter Buttons -->
+    <!-- Floating Action Buttons (Right Side) -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
         android:layout_marginBottom="10dp"
-        android:orientation="horizontal"
+        android:gravity="end"
+        android:orientation="vertical"
         app:layout_constraintBottom_toTopOf="@id/buildModeBanner"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCenter"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_marginBottom="6dp"
+            android:elevation="6dp"
+            android:fontFamily="sans-serif-bold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Center"
+            android:textColor="@color/text_primary"
+            android:textSize="11sp"
+            app:backgroundTint="@color/hud_surface"
+            app:cornerRadius="19dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnForge"
             android:layout_width="wrap_content"
-            android:layout_height="42dp"
+            android:layout_height="40dp"
+            android:layout_marginBottom="6dp"
             android:elevation="6dp"
             android:fontFamily="sans-serif-bold"
             android:insetTop="0dp"
@@ -273,25 +271,116 @@
             android:textColor="@color/text_on_dark"
             android:textSize="12sp"
             app:backgroundTint="@color/brand_teal_dark"
-            app:cornerRadius="21dp" />
+            app:cornerRadius="20dp" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCenter"
+            android:id="@+id/btnPotion"
             android:layout_width="wrap_content"
             android:layout_height="42dp"
-            android:layout_marginStart="6dp"
             android:elevation="6dp"
             android:fontFamily="sans-serif-bold"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:minWidth="0dp"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:text="Hero"
-            android:textColor="@color/text_primary"
-            android:textSize="11sp"
-            app:backgroundTint="@color/hud_surface"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="Potion (2)"
+            android:textColor="@color/text_on_dark"
+            android:textSize="12sp"
+            app:backgroundTint="@color/brand_hp"
             app:cornerRadius="21dp" />
+    </LinearLayout>
+
+    <!-- On-Screen Arrow D-Pad (Left Side) -->
+    <LinearLayout
+        android:id="@+id/dpadContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginBottom="10dp"
+        android:alpha="0.92"
+        android:gravity="center"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toTopOf="@id/buildModeBanner"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnMoveUp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="Move up"
+            android:elevation="6dp"
+            android:fontFamily="sans-serif-black"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="▲"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            app:backgroundTint="@color/hud_surface"
+            app:cornerRadius="22dp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="2dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMoveLeft"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="36dp"
+                android:contentDescription="Move left"
+                android:elevation="6dp"
+                android:fontFamily="sans-serif-black"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="◀"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                app:backgroundTint="@color/hud_surface"
+                app:cornerRadius="22dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMoveRight"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:contentDescription="Move right"
+                android:elevation="6dp"
+                android:fontFamily="sans-serif-black"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:padding="0dp"
+                android:text="▶"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                app:backgroundTint="@color/hud_surface"
+                app:cornerRadius="22dp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnMoveDown"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="Move down"
+            android:elevation="6dp"
+            android:fontFamily="sans-serif-black"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:padding="0dp"
+            android:text="▼"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            app:backgroundTint="@color/hud_surface"
+            app:cornerRadius="22dp" />
     </LinearLayout>
 
     <!-- Build Mode Banner -->

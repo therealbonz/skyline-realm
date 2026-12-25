@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
-            android:text="• Tap ground to move (drag/pinch camera)"
+            android:text="• Use arrows or tap ground to move"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
