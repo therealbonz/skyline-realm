@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_amber">#F5A623</color>
+    <color name="brand_amber_dark">#C97E0A</color>
+    <color name="brand_teal">#27A88C</color>
+    <color name="brand_teal_dark">#1A7B66</color>
+    <color name="brand_navy">#1B2A3D</color>
+    <color name="brand_danger">#D9534F</color>
+    <color name="brand_hp">#E05252</color>
+    <color name="brand_xp">#39A0D4</color>
+
+    <color name="hud_surface">#EAFFFFFF</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="card_bg_selected">#FFF6E0</color>
+    <color name="card_bg_locked">#EDEFF2</color>
+
+    <color name="text_primary">#1C2633</color>
+    <color name="text_secondary">#5A6B7D</color>
+    <color name="text_money">#147A53</color>
+    <color name="text_on_dark">#FFFFFF</color>
+    <color name="text_gold">#C97E0A</color>
+</resources>
