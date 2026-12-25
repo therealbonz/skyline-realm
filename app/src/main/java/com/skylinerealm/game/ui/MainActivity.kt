@@ -15,6 +15,7 @@ import com.skylinerealm.game.databinding.ItemForgeRowBinding
 import com.skylinerealm.game.databinding.ItemIslandRowBinding
 import com.skylinerealm.game.databinding.SheetBuildingInspectorBinding
 import com.skylinerealm.game.databinding.SheetHeroForgeBinding
+import com.skylinerealm.game.databinding.SheetHowToPlayBinding
 import com.skylinerealm.game.databinding.SheetIslandsBinding
 import com.skylinerealm.game.game.GameEngine
 import com.skylinerealm.game.model.BuildingType
@@ -58,6 +59,7 @@ class MainActivity : AppCompatActivity(), GameEngine.Listener {
 
         binding.btnIslands.setOnClickListener { showIslandsSheet() }
         binding.btnTimeToggle.setOnClickListener { engine.cycleTimeOfDay() }
+        binding.btnHelp.setOnClickListener { showInstructionsSheet() }
         binding.btnPotion.setOnClickListener { engine.usePotion() }
         binding.btnForge.setOnClickListener { showHeroForgeSheet() }
         binding.heroPill.setOnClickListener { showHeroForgeSheet() }
@@ -65,6 +67,15 @@ class MainActivity : AppCompatActivity(), GameEngine.Listener {
         binding.btnCancelBuild.setOnClickListener { setBuildMode(null) }
 
         refreshHud()
+
+        if (!storage.hasSeenInstructions()) {
+            binding.root.post {
+                if (!isFinishing && !isDestroyed) {
+                    showInstructionsSheet()
+                    storage.markInstructionsSeen()
+                }
+            }
+        }
     }
 
     override fun onPause() {
@@ -259,6 +270,17 @@ class MainActivity : AppCompatActivity(), GameEngine.Listener {
             }
         }
         populate()
+        dialog.show()
+    }
+
+    private fun showInstructionsSheet() {
+        val dialog = BottomSheetDialog(this, R.style.ThemeOverlay_SkylineRealm_BottomSheet)
+        val sheet = SheetHowToPlayBinding.inflate(LayoutInflater.from(this))
+        dialog.setContentView(sheet.root)
+        sheet.btnCloseHelp.setOnClickListener {
+            storage.markInstructionsSeen()
+            dialog.dismiss()
+        }
         dialog.show()
     }
 

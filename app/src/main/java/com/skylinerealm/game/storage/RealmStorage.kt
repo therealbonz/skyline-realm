@@ -39,9 +39,16 @@ class RealmStorage(context: Context) {
         prefs.edit().remove(KEY_STATE).apply()
     }
 
+    fun hasSeenInstructions(): Boolean = prefs.getBoolean(KEY_SEEN_HELP, false)
+
+    fun markInstructionsSeen() {
+        prefs.edit().putBoolean(KEY_SEEN_HELP, true).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "skyline_realm_save"
         private const val KEY_STATE = "realm_state_v1"
+        private const val KEY_SEEN_HELP = "has_seen_instructions_v1"
 
         fun serialize(state: GameState): String {
             val root = JSONObject()
