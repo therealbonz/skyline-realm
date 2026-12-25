@@ -259,6 +259,7 @@ class GameEngine(
 
     private fun updatePet(dt: Float, island: IslandState, stats: ComputedHeroStats) {
         val pet = state.activePet
+        val petLvl = state.petLevel(pet)
         petAttackCooldown = (petAttackCooldown - dt).coerceAtLeast(0f)
         petLungeTimer = (petLungeTimer - dt).coerceAtLeast(0f)
         petMoving = false
@@ -271,25 +272,48 @@ class GameEngine(
             .filter { it.hp > 0 && hypot(it.x - state.heroX, it.y - state.heroY) <= 3.6f }
             .minByOrNull { hypot(it.x - petX, it.y - petY) }
 
+        // When no monster is nearby, help auto-gather trees, rocks, or berry bushes!
+        val focusNode = if (focusMonster == null) {
+            when (val t = activeTarget) {
+                is ActiveTarget.Gather -> island.nodes.firstOrNull { it.id == t.nodeId && !it.isDepleted }
+                else -> null
+            } ?: island.nodes
+                .filter { !it.isDepleted && hypot(it.col + 0.5f - state.heroX, it.row + 0.5f - state.heroY) <= 3.8f }
+                .minByOrNull { hypot(it.col + 0.5f - petX, it.row + 0.5f - petY) }
+        } else {
+            null
+        }
+
         val targetPosX: Float
         val targetPosY: Float
         val moveSpeed: Float
+        val stopDist: Float
 
-        if (focusMonster != null && !pet.isRanged && hypot(focusMonster.x - state.heroX, focusMonster.y - state.heroY) <= 4.2f) {
-            targetPosX = focusMonster.x
-            targetPosY = focusMonster.y
-            moveSpeed = stats.moveSpeed * 1.15f
-        } else {
-            val offsetSide = if (state.heroFacingRight) -0.72f else 0.72f
-            targetPosX = (state.heroX + offsetSide).coerceIn(0.45f, island.gridSize - 0.45f)
-            targetPosY = (state.heroY + 0.36f).coerceIn(0.45f, island.gridSize - 0.45f)
-            moveSpeed = stats.moveSpeed * 1.08f
+        when {
+            focusMonster != null && !pet.isRanged && hypot(focusMonster.x - state.heroX, focusMonster.y - state.heroY) <= 4.2f -> {
+                targetPosX = focusMonster.x
+                targetPosY = focusMonster.y
+                moveSpeed = stats.moveSpeed * 1.15f
+                stopDist = 0.72f
+            }
+            focusNode != null && (!pet.isRanged || hypot(focusNode.col + 0.5f - petX, focusNode.row + 0.5f - petY) > 2.3f) -> {
+                targetPosX = focusNode.col + 0.5f
+                targetPosY = focusNode.row + 0.5f
+                moveSpeed = stats.moveSpeed * 1.05f
+                stopDist = if (pet.isRanged) 2.2f else 0.78f
+            }
+            else -> {
+                val offsetSide = if (state.heroFacingRight) -0.72f else 0.72f
+                targetPosX = (state.heroX + offsetSide).coerceIn(0.45f, island.gridSize - 0.45f)
+                targetPosY = (state.heroY + 0.36f).coerceIn(0.45f, island.gridSize - 0.45f)
+                moveSpeed = stats.moveSpeed * 1.08f
+                stopDist = 0.25f
+            }
         }
 
         val dx = targetPosX - petX
         val dy = targetPosY - petY
         val dist = hypot(dx, dy)
-        val stopDist = if (focusMonster != null && !pet.isRanged) 0.72f else 0.25f
 
         if (dist > stopDist) {
             val step = min(dist - stopDist * 0.5f, moveSpeed * dt).coerceAtLeast(0f)
@@ -310,7 +334,7 @@ class GameEngine(
                 petAttackCooldown = pet.attackIntervalSec
                 petLungeTimer = 0.24f
                 petFacingRight = focusMonster.x >= petX
-                val dmg = pet.damageAtLevel(state.heroLevel)
+                val dmg = pet.damageAtLevel(state.heroLevel, petLvl)
                 if (pet.isRanged) {
                     projectiles += Projectile(
                         id = state.allocateId(),
@@ -325,6 +349,17 @@ class GameEngine(
                     damageMonster(focusMonster, dmg, isCrit = false, sourceX = petX, sourceY = petY, stats = stats)
                     spawnBurst(focusMonster.x, focusMonster.y, 0.35f, pet.accentColor, 4)
                 }
+            }
+        } else if (focusNode != null && petAttackCooldown <= 0f) {
+            val nx = focusNode.col + 0.5f
+            val ny = focusNode.row + 0.5f
+            val gatherReach = if (pet.isRanged) 2.5f else 1.25f
+            if (hypot(nx - petX, ny - petY) <= gatherReach) {
+                petAttackCooldown = (pet.attackIntervalSec * 0.95f).coerceAtLeast(0.75f)
+                petLungeTimer = 0.24f
+                petFacingRight = nx >= petX
+                val power = pet.gatherPowerAtLevel(petLvl)
+                harvestNodeHit(focusNode, power, stats, fromPet = true)
             }
         }
     }
@@ -370,6 +405,16 @@ class GameEngine(
             ToolKind.PICKAXE -> stats.minePower
             ToolKind.HAND -> stats.chopPower
         }
+        harvestNodeHit(node, power, stats, fromPet = false)
+    }
+
+    private fun harvestNodeHit(
+        node: ResourceNode,
+        power: Int,
+        stats: ComputedHeroStats,
+        fromPet: Boolean
+    ) {
+        val kind = node.type.toolKind
         node.hp = (node.hp - power).coerceAtLeast(0)
         node.hitFlash = 1f
         node.shakeTimer = 0.26f
@@ -381,8 +426,8 @@ class GameEngine(
             ToolKind.PICKAXE -> node.type.foliageHighlight
             ToolKind.HAND -> 0xFFE84F6B
         }
-        spawnBurst(nx, ny, 0.45f, particleColor, 7)
-        listener?.onHitHaptic(false)
+        spawnBurst(nx, ny, 0.45f, particleColor, if (fromPet) 5 else 7)
+        if (!fromPet) listener?.onHitHaptic(false)
 
         if (node.isDepleted) {
             node.respawnTimer = node.type.respawnSec
@@ -395,7 +440,7 @@ class GameEngine(
                 "+$baseAmount ${node.type.primaryResource.shortLabel}",
                 nx, ny, 0.95f,
                 node.type.primaryResource.colorHex,
-                isBig = true
+                isBig = !fromPet
             )
 
             val bonus = node.type.bonusResource
@@ -420,12 +465,18 @@ class GameEngine(
             if (node.type.isRock) state.totalRocksMined++
             grantXp(node.type.xpReward, stats)
             spawnBurst(nx, ny, 0.55f, particleColor, 14)
-            screenShake = 0.22f
-            listener?.onHitHaptic(true)
-            activeTarget = ActiveTarget.None
+            if (!fromPet) {
+                screenShake = 0.22f
+                listener?.onHitHaptic(true)
+            }
+            val t = activeTarget
+            if (t is ActiveTarget.Gather && t.nodeId == node.id) {
+                activeTarget = ActiveTarget.None
+            }
             uiDirty = true
         } else {
-            spawnText("-$power", nx, ny, 0.8f, 0xFFFFFFFF, isBig = false)
+            val dmgColor = if (fromPet) state.activePet.accentColor else 0xFFFFFFFF
+            spawnText("-$power", nx, ny, 0.8f, dmgColor, isBig = false)
         }
     }
 
@@ -1059,6 +1110,31 @@ class GameEngine(
         spawnBurst(petX, petY, 0.5f, pet.accentColor, 14)
         spawnText(pet.displayName, petX, petY, 1.2f, pet.accentColor, isBig = true)
         listener?.onHitHaptic(false)
+        listener?.onStateChanged()
+        return true
+    }
+
+    fun upgradePet(pet: PetType): Boolean {
+        if (pet !in state.unlockedPets) {
+            listener?.onToast("Unlock ${pet.displayName} first")
+            return false
+        }
+        val current = state.petLevel(pet)
+        if (current >= pet.maxLevel) {
+            listener?.onToast("${pet.displayName} is already Max Lv ${pet.maxLevel}!")
+            return false
+        }
+        val cost = pet.upgradeCost(current)
+        if (!state.inventory.spend(cost)) {
+            listener?.onToast("Need: ${cost.toSummary()}")
+            return false
+        }
+        val nextLvl = current + 1
+        state.petLevels[pet] = nextLvl
+        spawnBurst(petX, petY, 0.6f, 0xFFFFD15C, 16)
+        spawnText("${pet.displayName} Lv $nextLvl!", petX, petY, 1.35f, 0xFFFFD15C, isBig = true)
+        listener?.onHitHaptic(true)
+        listener?.onToast("Fed ${pet.displayName} → Lv $nextLvl!")
         listener?.onStateChanged()
         return true
     }

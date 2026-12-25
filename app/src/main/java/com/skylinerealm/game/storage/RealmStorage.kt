@@ -17,6 +17,7 @@ import com.skylinerealm.game.model.TileBuilding
 import com.skylinerealm.game.model.TimeOfDay
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Base64
 
 class RealmStorage(context: Context) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -49,6 +50,34 @@ class RealmStorage(context: Context) {
         private const val PREFS_NAME = "skyline_realm_save"
         private const val KEY_STATE = "realm_state_v1"
         private const val KEY_SEEN_HELP = "has_seen_instructions_v1"
+        const val SAVE_CODE_PREFIX = "SKYR1:"
+
+        fun exportSaveCode(state: GameState): String {
+            val json = serialize(state)
+            val encoded = Base64.getEncoder().encodeToString(json.toByteArray(Charsets.UTF_8))
+            return "$SAVE_CODE_PREFIX$encoded"
+        }
+
+        fun importSaveCode(code: String): GameState? {
+            val trimmed = code.trim()
+            val payload = if (trimmed.startsWith(SAVE_CODE_PREFIX)) {
+                trimmed.removePrefix(SAVE_CODE_PREFIX)
+            } else {
+                trimmed
+            }
+            if (payload.isEmpty()) return null
+            return try {
+                val json = if (payload.startsWith("{")) {
+                    payload
+                } else {
+                    String(Base64.getDecoder().decode(payload), Charsets.UTF_8)
+                }
+                val parsed = deserialize(json)
+                if (parsed.islands.isEmpty()) null else parsed
+            } catch (_: Exception) {
+                null
+            }
+        }
 
         fun serialize(state: GameState): String {
             val root = JSONObject()
@@ -64,6 +93,9 @@ class RealmStorage(context: Context) {
             val petsArr = JSONArray()
             for (pet in state.unlockedPets) petsArr.put(pet.name)
             root.put("unlockedPets", petsArr)
+            val petLevelsObj = JSONObject()
+            for (pet in PetType.entries) petLevelsObj.put(pet.name, state.petLevel(pet))
+            root.put("petLevels", petLevelsObj)
             root.put("totalKills", state.totalKills)
             root.put("totalTreesCut", state.totalTreesCut)
             root.put("totalRocksMined", state.totalRocksMined)
@@ -166,6 +198,12 @@ class RealmStorage(context: Context) {
             }
             unlockedPets += activePet
 
+            val petLevelsObj = root.optJSONObject("petLevels")
+            val petLevels = mutableMapOf<PetType, Int>()
+            for (pet in PetType.entries) {
+                petLevels[pet] = (petLevelsObj?.optInt(pet.name, 1) ?: 1).coerceIn(1, pet.maxLevel)
+            }
+
             val state = GameState(
                 currentIsland = IslandTheme.fromName(root.optString("currentIsland")),
                 inventory = inv,
@@ -179,6 +217,7 @@ class RealmStorage(context: Context) {
                 timeOfDay = TimeOfDay.fromName(root.optString("timeOfDay")),
                 activePet = activePet,
                 unlockedPets = unlockedPets,
+                petLevels = petLevels,
                 totalKills = root.optInt("totalKills", 0),
                 totalTreesCut = root.optInt("totalTreesCut", 0),
                 totalRocksMined = root.optInt("totalRocksMined", 0),

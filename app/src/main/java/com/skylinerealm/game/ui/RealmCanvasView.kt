@@ -327,7 +327,8 @@ class RealmCanvasView @JvmOverloads constructor(
                 eng.petHopPhase,
                 eng.petMoving,
                 eng.petLungeTimer,
-                eng.animTimeSec
+                eng.animTimeSec,
+                eng.state.petLevel(eng.state.activePet)
             )
         }
         drawables.sortBy { it.depth }

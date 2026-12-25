@@ -43,7 +43,7 @@
             android:layout_height="wrap_content"
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
-            android:text="• Tap trees, rocks &amp; bushes to gather"
+            android:text="• Tap trees, rocks &amp; bushes (pet helps gather)"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
@@ -79,7 +79,7 @@
             android:layout_height="wrap_content"
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
-            android:text="• Tap Hero &amp; Pet for gear &amp; companions"
+            android:text="• Hero &amp; Pet: forge, feed pets &amp; backup"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 

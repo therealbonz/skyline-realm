@@ -271,4 +271,39 @@ class GameEngineTest {
         assertTrue(engine.placeBuildingAtBestSpot(BuildingType.CAMPFIRE))
         assertEquals(builtBefore + 1, engine.currentIsland.buildings.size)
     }
+
+    @Test
+    fun petLevelingIncreasesStatsAndAutoGathersNodes() {
+        val engine = newEngine()
+        engine.state.inventory.gold = 500
+        engine.state.inventory.wood = 500
+
+        val lvl1Dmg = PetType.SKY_PUP.damageAtLevel(engine.state.heroLevel, 1)
+        val lvl1Gather = PetType.SKY_PUP.gatherPowerAtLevel(1)
+        val lvl1XpMult = HeroStats.compute(engine.state).xpBonusMultiplier
+
+        assertTrue(engine.upgradePet(PetType.SKY_PUP))
+        assertEquals(2, engine.state.petLevel(PetType.SKY_PUP))
+        assertTrue(PetType.SKY_PUP.damageAtLevel(engine.state.heroLevel, 2) > lvl1Dmg)
+        assertTrue(PetType.SKY_PUP.gatherPowerAtLevel(2) > lvl1Gather)
+        assertTrue(HeroStats.compute(engine.state).xpBonusMultiplier > lvl1XpMult)
+
+        // Cannot upgrade locked pet
+        assertFalse(engine.upgradePet(PetType.EMBER_FOX))
+
+        // Pet auto-gathers a nearby tree when no monsters are in leash range
+        engine.currentIsland.monsters.clear()
+        val tree = engine.currentIsland.nodes.first { it.type == NodeType.OAK_TREE }
+        val startHp = tree.hp
+        val startWood = engine.state.inventory.wood
+        engine.state.heroX = tree.col + 0.5f - 0.8f
+        engine.state.heroY = tree.row + 0.5f
+        engine.petX = tree.col + 0.5f - 0.4f
+        engine.petY = tree.row + 0.5f
+        repeat(120) { engine.step(0.05f) }
+        assertTrue(tree.hp < startHp || tree.isDepleted)
+        if (tree.isDepleted) {
+            assertTrue(engine.state.inventory.wood > startWood)
+        }
+    }
 }

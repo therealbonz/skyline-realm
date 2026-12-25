@@ -117,6 +117,7 @@ class GameState(
     var timeOfDay: TimeOfDay = TimeOfDay.DAY,
     var activePet: PetType = PetType.SKY_PUP,
     val unlockedPets: MutableSet<PetType> = mutableSetOf(PetType.SKY_PUP),
+    val petLevels: MutableMap<PetType, Int> = PetType.entries.associateWith { 1 }.toMutableMap(),
     var totalKills: Int = 0,
     var totalTreesCut: Int = 0,
     var totalRocksMined: Int = 0,
@@ -127,6 +128,8 @@ class GameState(
 ) {
     fun currentIslandState(): IslandState =
         islands.getOrPut(currentIsland) { IslandState(currentIsland) }
+
+    fun petLevel(pet: PetType): Int = (petLevels[pet] ?: 1).coerceIn(1, pet.maxLevel)
 
     fun allocateId(): Int = nextEntityId++
 }

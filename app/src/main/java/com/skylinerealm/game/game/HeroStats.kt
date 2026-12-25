@@ -64,7 +64,7 @@ object HeroStats {
         val chopPower = 11 + (lvl - 1) * 2 + axeTier.powerBonus + (lumberLevels * 2)
         val minePower = 11 + (lvl - 1) * 2 + pickTier.powerBonus + (quarryLevels * 2)
         val critChance = min(0.45f, 0.08f + shrineLevels * 0.025f + (lvl - 1) * 0.006f)
-        val xpBonus = 1f + shrineLevels * 0.12f + (state.activePet.xpBonusPercent / 100f)
+        val xpBonus = 1f + shrineLevels * 0.12f + (state.activePet.xpBonusAtLevel(state.petLevel(state.activePet)) / 100f)
         val yieldBonus = 1f + (lumberLevels + quarryLevels) * 0.06f
         val moveSpeed = 3.25f + min(0.9f, (lvl - 1) * 0.06f)
 

@@ -863,16 +863,22 @@ object IsometricRenderer {
         hopPhase: Float,
         moving: Boolean,
         lungeTimer: Float,
-        t: Float
+        t: Float,
+        petLevel: Int = 1
     ) {
         val dir = if (facingRight) 1f else -1f
         val bodyC = pet.bodyColor.toInt()
         val accentC = pet.accentColor.toInt()
         val lungeBoost = if (lungeTimer > 0f) sin((lungeTimer / 0.24f) * Math.PI.toFloat()) * u * 0.16f else 0f
 
-        // Ground shadow
+        // Ground shadow & subtle upgrade aura ring for leveled pets
         fillPaint.color = Color.argb(58, 16, 28, 34)
         canvas.drawOval(cx - u * 0.24f, baseY - u * 0.09f, cx + u * 0.24f, baseY + u * 0.1f, fillPaint)
+        if (petLevel >= 3) {
+            strokePaint.color = if (petLevel >= 5) Color.argb(175, 255, 209, 92) else Color.argb(135, 124, 240, 255)
+            strokePaint.strokeWidth = (u * 0.04f).coerceAtLeast(1.5f)
+            canvas.drawOval(cx - u * 0.3f, baseY - u * 0.12f, cx + u * 0.3f, baseY + u * 0.13f, strokePaint)
+        }
 
         if (pet == PetType.CRYSTAL_OWL) {
             // Hovering owl with flapping wings & sparkle halo

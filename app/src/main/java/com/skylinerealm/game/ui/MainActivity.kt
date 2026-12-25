@@ -1,12 +1,17 @@
 package com.skylinerealm.game.ui
 
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.widget.EditText
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -15,6 +20,7 @@ import com.skylinerealm.game.R
 import com.skylinerealm.game.databinding.ActivityMainBinding
 import com.skylinerealm.game.databinding.ItemForgeRowBinding
 import com.skylinerealm.game.databinding.ItemIslandRowBinding
+import com.skylinerealm.game.databinding.ItemPetRowBinding
 import com.skylinerealm.game.databinding.SheetBuildingInspectorBinding
 import com.skylinerealm.game.databinding.SheetHeroForgeBinding
 import com.skylinerealm.game.databinding.SheetHowToPlayBinding
@@ -253,34 +259,54 @@ class MainActivity : AppCompatActivity(), GameEngine.Listener {
             for (pet in PetType.entries) {
                 val unlocked = pet in state.unlockedPets
                 val active = state.activePet == pet
-                val row = ItemForgeRowBinding.inflate(
+                val petLvl = state.petLevel(pet)
+                val row = ItemPetRowBinding.inflate(
                     LayoutInflater.from(this), sheet.petContainer, false
                 )
-                row.tvSlotName.text = pet.displayName
-                row.tvSlotBonus.text =
-                    "${pet.roleLabel} · ${pet.damageAtLevel(state.heroLevel)} dmg · +${pet.xpBonusPercent}% XP"
-                row.tvSlotCost.text = when {
-                    active -> "Active companion"
-                    unlocked -> "Ready to equip"
-                    else -> "Unlock: ${pet.unlockCost.toSummary()}"
-                }
+                row.tvPetName.text = if (unlocked) "${pet.displayName} · Lv $petLvl" else pet.displayName
+                row.tvPetStats.text =
+                    "${pet.damageAtLevel(state.heroLevel, petLvl)} DMG · ${pet.gatherPowerAtLevel(petLvl)} Gather · +${pet.xpBonusAtLevel(petLvl)}% XP"
+
                 when {
                     active -> {
-                        row.btnUpgradeSlot.text = "Active"
-                        row.btnUpgradeSlot.isEnabled = false
+                        row.btnPetSelect.text = "Active"
+                        row.btnPetSelect.isEnabled = false
                     }
                     unlocked -> {
-                        row.btnUpgradeSlot.text = "Equip"
-                        row.btnUpgradeSlot.isEnabled = true
+                        row.btnPetSelect.text = "Equip"
+                        row.btnPetSelect.isEnabled = true
                     }
                     else -> {
-                        row.btnUpgradeSlot.text = "Unlock"
-                        row.btnUpgradeSlot.isEnabled = state.inventory.canAfford(pet.unlockCost)
+                        row.btnPetSelect.text = "Unlock"
+                        row.btnPetSelect.isEnabled = state.inventory.canAfford(pet.unlockCost)
                     }
                 }
-                row.btnUpgradeSlot.setOnClickListener {
+                row.btnPetSelect.setOnClickListener {
                     if (engine.selectOrUnlockPet(pet)) {
+                        storage.save(engine.state)
                         populate()
+                    }
+                }
+
+                if (!unlocked) {
+                    row.tvPetCost.text = "Unlock: ${pet.unlockCost.toSummary()}"
+                    row.btnPetFeed.visibility = View.GONE
+                } else if (petLvl >= pet.maxLevel) {
+                    row.tvPetCost.text = "Max level reached!"
+                    row.btnPetFeed.visibility = View.VISIBLE
+                    row.btnPetFeed.text = "Max"
+                    row.btnPetFeed.isEnabled = false
+                } else {
+                    val cost = pet.upgradeCost(petLvl)
+                    row.tvPetCost.text = "Feed → Lv ${petLvl + 1}: ${cost.toSummary()}"
+                    row.btnPetFeed.visibility = View.VISIBLE
+                    row.btnPetFeed.text = "Feed"
+                    row.btnPetFeed.isEnabled = state.inventory.canAfford(cost)
+                    row.btnPetFeed.setOnClickListener {
+                        if (engine.upgradePet(pet)) {
+                            storage.save(engine.state)
+                            populate()
+                        }
                     }
                 }
                 sheet.petContainer.addView(row.root)
@@ -309,15 +335,58 @@ class MainActivity : AppCompatActivity(), GameEngine.Listener {
                     row.btnUpgradeSlot.isEnabled = state.inventory.canAfford(nextTier.cost)
                     row.btnUpgradeSlot.setOnClickListener {
                         if (engine.upgradeEquipment(slot)) {
+                            storage.save(engine.state)
                             populate()
                         }
                     }
                 }
                 sheet.forgeContainer.addView(row.root)
             }
+
+            sheet.btnExportSave.setOnClickListener {
+                storage.save(engine.state)
+                val code = RealmStorage.exportSaveCode(engine.state)
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("Skyline Realm Save", code))
+                onToast("Backup code copied! (${code.length} chars)")
+            }
+
+            sheet.btnImportSave.setOnClickListener {
+                showRestoreBackupDialog(dialog)
+            }
         }
         populate()
         dialog.show()
+    }
+
+    private fun showRestoreBackupDialog(parentSheet: BottomSheetDialog) {
+        val input = EditText(this).apply {
+            hint = "Paste SKYR1:... backup code"
+            setPadding(48, 32, 48, 32)
+            maxLines = 5
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Restore Save Backup")
+            .setMessage("Paste a Skyline Realm backup code (SKYR1:...) to replace your current save.")
+            .setView(input)
+            .setPositiveButton("Restore") { _, _ ->
+                val raw = input.text?.toString().orEmpty()
+                val restored = RealmStorage.importSaveCode(raw)
+                if (restored == null) {
+                    onToast("Invalid backup code")
+                } else {
+                    engine = GameEngine(restored).also { it.listener = this }
+                    binding.realmCanvas.engine = engine
+                    setBuildMode(null)
+                    storage.save(engine.state)
+                    binding.realmCanvas.triggerIslandTransition()
+                    refreshHud()
+                    parentSheet.dismiss()
+                    onToast("Save restored! Lv ${restored.heroLevel} on ${restored.currentIsland.displayName}")
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun showInstructionsSheet() {
