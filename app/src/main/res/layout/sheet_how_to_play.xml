@@ -1,195 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:maxHeight="560dp">
+    android:orientation="vertical"
+    android:padding="22dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-black"
+        android:text="How to Play"
+        android:textColor="@color/text_primary"
+        android:textSize="22sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:layout_marginTop="14dp"
+        android:orientation="vertical">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-black"
-            android:text="How to Play"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="• Tap ground to move (drag/pinch camera)"
             android:textColor="@color/text_primary"
-            android:textSize="22sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:layout_marginBottom="14dp"
-            android:text="Explore floating islands, battle monsters, gather resources, and build your sky settlement."
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="• Tap monsters to fight (your pet helps!)"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-        <!-- Section 1: Move & Camera -->
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_shop_card"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="• Tap trees, rocks &amp; bushes to gather"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-black"
-                android:text="1. Move &amp; Camera"
-                android:textColor="@color/brand_teal_dark"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Tap any empty tile to walk there. Drag to pan, pinch to zoom, and tap Hero to snap the camera back."
-                android:textColor="@color/text_primary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Section 2: Combat & Pets -->
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_shop_card"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="• Pick a building below, tap a green tile"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-black"
-                android:text="2. Fight Monsters &amp; Pets"
-                android:textColor="@color/brand_hp"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Tap any monster to run in and attack with your Sword for Gold, XP, loot, and bonus Potions. Your Sky Pup automatically helps fight nearby foes — unlock Ember Fox and ranged Crystal Owl in Hero &amp; Pet."
-                android:textColor="@color/text_primary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Section 3: Gather -->
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_shop_card"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="• Tap buildings to upgrade or demolish"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-black"
-                android:text="3. Cut Trees &amp; Mine Rocks"
-                android:textColor="@color/brand_amber_dark"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Tap trees to chop Wood (Axe), boulders and glowing veins to mine Stone, Iron &amp; Crystal (Pickaxe), and Berry Bushes to heal and collect Potions. Cleared nodes regrow over time."
-                android:textColor="@color/text_primary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Section 4: Build -->
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_shop_card"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="• Tap Sky Dock or island name to travel"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-black"
-                android:text="4. Build &amp; Upgrade"
-                android:textColor="@color/text_money"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Pick a building in the bottom BUILD bar and tap any green tile to place it. Tap placed buildings to upgrade them (or demolish for a 50% refund). Buildings boost your hero stats, craft resources passively, and Watchtowers auto-shoot monsters."
-                android:textColor="@color/text_primary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Section 5: Islands & Forge -->
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_shop_card"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="• Tap Hero &amp; Pet for gear &amp; companions"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-black"
-                android:text="5. Travel Between Islands &amp; Forge Gear"
-                android:textColor="@color/brand_navy"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Tap the island button (top-right) or your Sky Dock to unlock and travel between all 5 floating islands — each keeps its own buildings and resources. Open Hero &amp; Pet to forge stronger Swords, Axes, Pickaxes, and Armor."
-                android:textColor="@color/text_primary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <!-- Section 6: Healing & Saving -->
-        <LinearLayout
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:background="@drawable/bg_shop_card"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-black"
-                android:text="6. Healing, Safety &amp; Saving"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="Stand beside a Hearth to heal quickly (monsters leave you alone there), or tap the red Potion button in combat. Progress auto-saves and buildings keep producing resources while you are away (up to 4 hours)."
-                android:textColor="@color/text_primary"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCloseHelp"
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:fontFamily="sans-serif-bold"
-            android:text="Got it — Let's Play!"
-            app:cornerRadius="23dp" />
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="• Use Potion or stand by Hearth to heal"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp" />
     </LinearLayout>
-</ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCloseHelp"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="18dp"
+        android:fontFamily="sans-serif-bold"
+        android:text="Play"
+        app:cornerRadius="23dp" />
+</LinearLayout>
