@@ -9,7 +9,7 @@ Isometric floating-island Android RPG & city builder with companion pets (styled
 | Move | Hold arrow buttons (`▲▼◀▶`) or tap any empty tile |
 | Fight | Tap a monster (your pet fights with you) |
 | Gather | Tap trees, rocks, ore veins, or berry bushes |
-| Build | Pick a card in the bottom **BUILD** bar, then tap a green tile |
+| Build | Pick a card below, tap **Place** or any tile (clears trees/rocks) |
 | Upgrade | Tap any placed building |
 | Travel | Tap **Sky Dock** or the island button (top-right) |
 | Gear & Pets | Tap **Hero & Pet** to forge tools/armor or switch pets |

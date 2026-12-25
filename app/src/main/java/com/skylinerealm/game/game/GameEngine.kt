@@ -39,6 +39,7 @@ class GameEngine(
         fun onHitHaptic(heavy: Boolean) {}
         fun onIslandChanged(theme: IslandTheme) {}
         fun onLevelUp(newLevel: Int) {}
+        fun onBuildingPlaced(building: TileBuilding) {}
     }
 
     var listener: Listener? = null
@@ -850,18 +851,77 @@ class GameEngine(
         return true
     }
 
+    fun canPlaceBuildingAt(col: Int, row: Int): Boolean {
+        val island = currentIsland
+        if (col !in 0 until island.gridSize || row !in 0 until island.gridSize) return false
+        return island.buildings.none { it.col == col && it.row == row }
+    }
+
+    fun findBestBuildTile(): Pair<Int, Int>? {
+        val island = currentIsland
+        val hx = state.heroX
+        val hy = state.heroY
+
+        var bestClear: Pair<Int, Int>? = null
+        var bestClearDist = Float.MAX_VALUE
+        var bestAny: Pair<Int, Int>? = null
+        var bestAnyDist = Float.MAX_VALUE
+
+        for (r in 0 until island.gridSize) {
+            for (c in 0 until island.gridSize) {
+                if (!canPlaceBuildingAt(c, r)) continue
+                val d = hypot(c + 0.5f - hx, r + 0.5f - hy)
+                // Prefer standing slightly beside the hero instead of directly underneath
+                val score = if (d < 0.7f) d + 1.15f else d
+                if (score < bestAnyDist) {
+                    bestAnyDist = score
+                    bestAny = c to r
+                }
+                if (isTileClearForBuild(c, r) && score < bestClearDist) {
+                    bestClearDist = score
+                    bestClear = c to r
+                }
+            }
+        }
+        return bestClear ?: bestAny
+    }
+
+    fun placeBuildingAtBestSpot(type: BuildingType): Boolean {
+        val spot = findBestBuildTile() ?: run {
+            listener?.onToast("No open tiles left on this island!")
+            return false
+        }
+        return placeBuilding(type, spot.first, spot.second)
+    }
+
     fun placeBuilding(type: BuildingType, col: Int, row: Int): Boolean {
         if (!type.buildable) return false
         val island = currentIsland
-        if (!isTileClearForBuild(col, row)) {
-            listener?.onToast("Tile is blocked — clear trees/rocks first!")
+        val existing = island.buildings.firstOrNull { it.col == col && it.row == row }
+        if (existing != null) {
+            listener?.onToast("${existing.type.displayName} is already on that tile")
             return false
         }
+        if (col !in 0 until island.gridSize || row !in 0 until island.gridSize) return false
         if (!state.inventory.spend(type.baseCost)) {
             listener?.onToast("Need: ${type.baseCost.toSummary()}")
             return false
         }
-        // Clear any depleted stump/rubble underneath so it never respawns inside the building
+
+        // Auto-clear and harvest any tree, rock, or bush on the chosen tile
+        val blockingNodes = island.nodes.filter { it.col == col && it.row == row }
+        for (node in blockingNodes) {
+            if (!node.isDepleted) {
+                val res = node.type.primaryResource
+                val amt = node.type.primaryAmount
+                state.inventory.add(res, amt)
+                if (res == ResourceType.GOLD) state.totalGoldEarned += amt
+                if (node.type.isTree) state.totalTreesCut++
+                if (node.type.isRock) state.totalRocksMined++
+                spawnText("+$amt ${res.shortLabel}", col + 0.5f, row + 0.5f, 1.0f, res.colorHex)
+                spawnBurst(col + 0.5f, row + 0.5f, 0.4f, node.type.foliageColor, 8)
+            }
+        }
         island.nodes.removeAll { it.col == col && it.row == row }
 
         val building = TileBuilding(
@@ -876,6 +936,7 @@ class GameEngine(
         spawnBurst(col + 0.5f, row + 0.5f, 0.35f, 0xFFFFE59E, 14)
         spawnText(type.displayName, col + 0.5f, row + 0.5f, 1.35f, 0xFFFFE59E, isBig = true)
         listener?.onHitHaptic(true)
+        listener?.onBuildingPlaced(building)
         listener?.onStateChanged()
         return true
     }

@@ -410,9 +410,26 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fontFamily="sans-serif-bold"
-            android:text="Tap an empty green tile to build"
+            android:text="Tap a tile or Place"
             android:textColor="@color/text_primary"
             android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnQuickPlace"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginEnd="4dp"
+            android:fontFamily="sans-serif-bold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Place"
+            android:textColor="@color/text_on_dark"
+            android:textSize="12sp"
+            app:backgroundTint="@color/brand_teal_dark"
+            app:cornerRadius="17dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCancelBuild"

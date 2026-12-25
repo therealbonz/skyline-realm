@@ -67,6 +67,9 @@ class MainActivity : AppCompatActivity(), GameEngine.Listener {
         binding.heroPill.setOnClickListener { showHeroForgeSheet() }
         binding.btnCenter.setOnClickListener { binding.realmCanvas.recenterOnHero() }
         binding.btnCancelBuild.setOnClickListener { setBuildMode(null) }
+        binding.btnQuickPlace.setOnClickListener {
+            selectedBuildType?.let { engine.placeBuildingAtBestSpot(it) }
+        }
 
         setupDirectionArrows()
         refreshHud()
@@ -132,8 +135,18 @@ class MainActivity : AppCompatActivity(), GameEngine.Listener {
             binding.buildModeBanner.visibility = View.GONE
         } else {
             binding.buildModeBanner.visibility = View.VISIBLE
-            binding.tvBuildModePrompt.text =
-                "Tap a green tile to place ${type.displayName} (${type.baseCost.toSummary()})"
+            updateBuildBanner(type)
+        }
+    }
+
+    private fun updateBuildBanner(type: BuildingType) {
+        val affordable = engine.state.inventory.canAfford(type.baseCost)
+        binding.btnQuickPlace.isEnabled = affordable
+        binding.btnQuickPlace.alpha = if (affordable) 1f else 0.5f
+        binding.tvBuildModePrompt.text = if (affordable) {
+            "${type.displayName} — tap a tile or Place"
+        } else {
+            "${type.displayName} · Need ${type.baseCost.toSummary()}"
         }
     }
 
@@ -158,6 +171,8 @@ class MainActivity : AppCompatActivity(), GameEngine.Listener {
         binding.tvIron.text = "Fe ${inv.iron}"
         binding.tvCrystal.text = "Cr ${inv.crystal}"
         binding.btnPotion.text = "Potion (${inv.potions})"
+
+        selectedBuildType?.let { updateBuildBanner(it) }
 
         val isle = engine.currentIsland
         val activeNodes = isle.nodes.count { !it.isDepleted }
@@ -395,6 +410,14 @@ class MainActivity : AppCompatActivity(), GameEngine.Listener {
 
     override fun onLevelUp(newLevel: Int) {
         binding.realmCanvas.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        storage.save(engine.state)
+    }
+
+    override fun onBuildingPlaced(building: TileBuilding) {
+        val selected = selectedBuildType
+        if (selected != null && !engine.state.inventory.canAfford(selected.baseCost)) {
+            setBuildMode(null)
+        }
         storage.save(engine.state)
     }
 }

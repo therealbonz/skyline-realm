@@ -52,7 +52,7 @@
             android:layout_height="wrap_content"
             android:paddingTop="6dp"
             android:paddingBottom="6dp"
-            android:text="• Pick a building below, tap a green tile"
+            android:text="• Pick a building, tap Place or any tile"
             android:textColor="@color/text_primary"
             android:textSize="14sp" />
 

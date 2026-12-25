@@ -248,14 +248,25 @@ class RealmCanvasView @JvmOverloads constructor(
 
                 // Build-mode placement grid overlay
                 if (selectedBuildType != null) {
+                    val canPlace = eng.canPlaceBuildingAt(c, r)
                     val clear = eng.isTileClearForBuild(c, r)
-                    strokePaint.color = if (clear) Color.argb(130, 39, 168, 140) else Color.argb(95, 217, 83, 79)
-                    strokePaint.strokeWidth = 2f
-                    canvas.drawPath(path, strokePaint)
-                    if (clear) {
-                        tilePaint.color = Color.argb(26, 39, 168, 140)
-                        canvas.drawPath(path, tilePaint)
+                    when {
+                        clear -> {
+                            strokePaint.color = Color.argb(145, 39, 168, 140)
+                            tilePaint.color = Color.argb(34, 39, 168, 140)
+                        }
+                        canPlace -> {
+                            strokePaint.color = Color.argb(165, 245, 166, 35)
+                            tilePaint.color = Color.argb(34, 245, 166, 35)
+                        }
+                        else -> {
+                            strokePaint.color = Color.argb(115, 217, 83, 79)
+                            tilePaint.color = Color.argb(24, 217, 83, 79)
+                        }
                     }
+                    strokePaint.strokeWidth = 2.2f
+                    canvas.drawPath(path, tilePaint)
+                    canvas.drawPath(path, strokePaint)
                 }
             }
         }
@@ -321,6 +332,32 @@ class RealmCanvasView @JvmOverloads constructor(
         }
         drawables.sortBy { it.depth }
         for (d in drawables) d.render()
+
+        // Live ghost building preview at the recommended spot beside the hero
+        val ghostType = selectedBuildType
+        if (ghostType != null) {
+            val bestSpot = eng.findBestBuildTile()
+            if (bestSpot != null) {
+                val (gx, gy) = isoToScreen(bestSpot.first + 0.5f, bestSpot.second + 0.5f)
+                val pulse = 0.9f + sin(eng.animTimeSec * 6f) * 0.1f
+                strokePaint.color = Color.argb(235, 245, 166, 35)
+                strokePaint.strokeWidth = 4.5f
+                canvas.drawOval(
+                    gx - tileHalfW * 0.85f * pulse, gy - tileHalfH * 0.85f * pulse,
+                    gx + tileHalfW * 0.85f * pulse, gy + tileHalfH * 0.85f * pulse,
+                    strokePaint
+                )
+                canvas.saveLayerAlpha(
+                    gx - baseTileW, gy - baseTileW * 1.8f,
+                    gx + baseTileW, gy + baseTileW * 0.6f,
+                    155
+                )
+                IsometricRenderer.drawBuilding(
+                    canvas, ghostType, gx, gy, baseTileW * 0.55f, 1, timeOfDay, eng.animTimeSec
+                )
+                canvas.restore()
+            }
+        }
 
         // Projectiles (Watchtower arrows!)
         for (p in eng.projectiles) {

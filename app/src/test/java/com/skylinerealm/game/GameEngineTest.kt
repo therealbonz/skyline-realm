@@ -246,4 +246,29 @@ class GameEngineTest {
         assertEquals(stopX, engine.state.heroX, 0.001f)
         assertEquals(stopY, engine.state.heroY, 0.001f)
     }
+
+    @Test
+    fun autoClearAndQuickPlaceBuildingWork() {
+        val engine = newEngine()
+        engine.state.inventory.gold = 500
+        engine.state.inventory.wood = 500
+        engine.state.inventory.stone = 500
+        engine.state.inventory.iron = 100
+
+        // Placing directly on a tree auto-clears it and awards its wood
+        val tree = engine.currentIsland.nodes.first { it.type == NodeType.OAK_TREE }
+        val woodBefore = engine.state.inventory.wood
+        val expectedWoodSpend = BuildingType.COTTAGE.baseCost.wood
+        assertTrue(engine.placeBuilding(BuildingType.COTTAGE, tree.col, tree.row))
+        assertTrue(engine.currentIsland.nodes.none { it.col == tree.col && it.row == tree.row })
+        assertEquals(woodBefore - expectedWoodSpend + tree.type.primaryAmount, engine.state.inventory.wood)
+
+        // Cannot overwrite an already-placed building
+        assertFalse(engine.placeBuilding(BuildingType.CAMPFIRE, tree.col, tree.row))
+
+        // Quick Place picks an open spot near the hero and succeeds
+        val builtBefore = engine.currentIsland.buildings.size
+        assertTrue(engine.placeBuildingAtBestSpot(BuildingType.CAMPFIRE))
+        assertEquals(builtBefore + 1, engine.currentIsland.buildings.size)
+    }
 }
